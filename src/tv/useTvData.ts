@@ -39,10 +39,19 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
     let timer: number | undefined
     const load = async () => {
       ctrl?.abort()
-      ctrl = new AbortController()
+      // Plain AbortController + setTimeout: TV browsers are often older Chromium builds without
+      // AbortSignal.any (Chrome 116+) or AbortSignal.timeout (Chrome 103+).
+      const c = (ctrl = typeof AbortController === 'function' ? new AbortController() : null)
+      let timedOut = false
+      const killer = window.setTimeout(() => {
+        timedOut = true
+        c?.abort()
+      }, 12_000)
       try {
         const qs = tournamentId ? `?id=${encodeURIComponent(tournamentId)}` : ''
-        const res = await fetch(`/api/tv${qs}`, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(12_000)]), cache: 'no-store' })
+        // Cache-buster instead of relying on fetch's `cache` option, which old engines ignore.
+        const url = `/api/tv${qs}${qs ? '&' : '?'}_=${Date.now()}`
+        const res = await fetch(url, c ? { signal: c.signal } : undefined)
         if (!res.ok) throw new Error(`API ${res.status}`)
         const next = (await res.json()) as TvData
         if (!alive) return
@@ -52,9 +61,10 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
         lastOk.current = Date.now()
         setStale(false)
       } catch (e) {
-        if (!alive || ctrl.signal.aborted) return
-        setError(e instanceof Error ? e.message : 'Failed to load')
+        if (!alive || (c?.signal.aborted && !timedOut)) return
+        setError(timedOut ? 'Request timed out' : e instanceof Error ? `${e.name}: ${e.message}` : String(e))
       } finally {
+        window.clearTimeout(killer)
         // Until the first good response, retry quickly; then refresh every 15 s.
         if (alive) timer = window.setTimeout(load, got ? REFRESH_MS : 4_000)
       }

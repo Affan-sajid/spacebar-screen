@@ -26,4 +26,10 @@ function devApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devApi()],
+  // Venue TVs run old built-in browsers (often Chromium 70–90): lower JS syntax and CSS
+  // (e.g. `??`, `?.`, `inset`, flex `gap` fallbacks where possible) for them.
+  build: {
+    target: ['es2019', 'chrome70', 'safari12', 'firefox68'],
+    cssTarget: ['chrome70', 'safari12', 'firefox68'],
+  },
 })

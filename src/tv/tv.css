@@ -229,7 +229,8 @@ a { color: var(--ink); }
 @keyframes wipe { from { transform: translateX(-700px) skewX(-16deg); } to { transform: translateX(2400px) skewX(-16deg); } }
 
 /* loading / error (before the first data arrives) */
-.boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; text-transform: uppercase; }
+.boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 48px; text-transform: uppercase; }
+.boot-err { font-size: 22px; font-weight: 500; text-transform: none; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .wipe { display: none; }

@@ -140,7 +140,13 @@ export default function TvApp() {
         </header>
 
         <main className="slides">
-          {!data && <div className="an boot">{error ? 'Waiting for live scores…' : 'Loading…'}</div>}
+          {!data && (
+            <div className="boot col">
+              <div className="an">{error ? 'Waiting for live scores…' : 'Loading…'}</div>
+              {/* Shown on the TV so a failure can be diagnosed without devtools. */}
+              {error && <div className="boot-err">{error} · retrying</div>}
+            </div>
+          )}
           {display.map((s) => (
             <section key={s.key} className="slide" aria-label={s.aria} aria-hidden={s.key !== pb.cur} data-state={s.key === pb.cur ? 'in' : s.key === pb.prev ? 'out' : 'idle'}>
               {s.node}

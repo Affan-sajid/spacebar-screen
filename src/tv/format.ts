@@ -8,9 +8,11 @@ const shortDate = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'sho
 
 /** { hm: "1:00", ap: "PM" } in Asia/Kolkata. */
 export function hmap(input: string | Date): { hm: string; ap: string } {
-  const parts = timeFmt.formatToParts(typeof input === 'string' ? new Date(input) : input)
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
-  return { hm: `${get('hour')}:${get('minute')}`, ap: get('dayPeriod').toUpperCase() }
+  // Parse "1:00 PM" from format(): works on old TV browsers where formatToParts is missing or
+  // names the AM/PM part "dayperiod".
+  const s = timeFmt.format(typeof input === 'string' ? new Date(input) : input)
+  const m = s.match(/(\d{1,2}:\d{2})\s*([AaPp]\.?\s*[Mm]\.?)?/)
+  return { hm: m?.[1] ?? s, ap: (m?.[2] ?? '').replace(/[.\s]/g, '').toUpperCase() }
 }
 export const time = (iso: string) => {
   const { hm, ap } = hmap(iso)
