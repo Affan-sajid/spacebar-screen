@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio'
 import type { Element } from 'domhandler'
-import type { CategoryProgress, Match, MatchStatus, ScheduleSlot, Side, Tournament } from './types'
+import type { CategoryProgress, Match, MatchStatus, ScheduleSlot, Side, Tournament } from './types.js'
 
 type $ = cheerio.CheerioAPI
 type Node = cheerio.Cheerio<Element>

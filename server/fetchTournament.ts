@@ -1,5 +1,5 @@
-import { parseTournament } from './parse'
-import type { Tournament } from './types'
+import { parseTournament } from './parse.js'
+import type { Tournament } from './types.js'
 
 export const DEFAULT_TOURNAMENT_ID = 'cmxewq6uz0000jv083t7kyyql'
 const SOURCE_BASE = process.env.SOURCE_BASE_URL ?? 'https://badminton-bice.vercel.app'
