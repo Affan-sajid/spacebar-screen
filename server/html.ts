@@ -1,8 +1,8 @@
 import * as cheerio from 'cheerio'
 
-export const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
-export const num = (s: string) => {
-  const n = parseInt(s.replace(/[^\d-]/g, ''), 10)
+export const clean = (s?: string | null) => (s ?? '').replace(/\s+/g, ' ').trim()
+export const num = (s?: string | null) => {
+  const n = parseInt((s ?? '').replace(/[^\d-]/g, ''), 10)
   return Number.isFinite(n) ? n : 0
 }
 
@@ -27,4 +27,17 @@ export function loadWhole(html: string): cheerio.CheerioAPI {
   }
   $('script').remove()
   return $
+}
+
+/**
+ * Run one optional section of a parser; if the source markup surprises us, log and use the
+ * fallback instead of failing the whole response (the TV must never go blank).
+ */
+export function safe<T>(what: string, fn: () => T, fallback: T): T {
+  try {
+    return fn()
+  } catch (err) {
+    console.warn(`[parse] ${what} failed:`, err instanceof Error ? err.message : err)
+    return fallback
+  }
 }

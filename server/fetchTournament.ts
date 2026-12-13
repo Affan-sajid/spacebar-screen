@@ -25,12 +25,37 @@ export async function fetchTournament(id?: string): Promise<Tournament> {
   return parseTournament(await getHtml(url), tid, url)
 }
 
+// Last good results, kept per warm function instance (Fluid Compute reuses instances), so a
+// source hiccup or a markup surprise serves the previous snapshot instead of an error.
+const lastCategory = new Map<string, CategoryDetail>()
+const lastTv = new Map<string, TvData>()
+
 export async function fetchCategories(home: Tournament): Promise<CategoryDetail[]> {
-  return Promise.all(home.categories.map(async (c) => parseCategory(await getHtml(`${SOURCE_BASE}/t/${home.id}/c/${c.id}`), c.id)))
+  const settled = await Promise.allSettled(home.categories.map(async (c) => parseCategory(await getHtml(`${SOURCE_BASE}/t/${home.id}/c/${c.id}`), c.id)))
+  return settled.flatMap((r, i) => {
+    const id = home.categories[i].id
+    if (r.status === 'fulfilled' && r.value.name) {
+      lastCategory.set(id, r.value)
+      return [r.value]
+    }
+    console.warn(`[tv] category ${id} failed:`, r.status === 'rejected' ? String(r.reason) : 'empty page')
+    const prev = lastCategory.get(id)
+    return prev ? [prev] : []
+  })
 }
 
 /** Everything the TV display needs, in the TvData contract. */
 export async function fetchTvData(id?: string): Promise<TvData> {
-  const home = await fetchTournament(id)
-  return buildTvData(home, await fetchCategories(home))
+  const tid = resolveId(id)
+  try {
+    const home = await fetchTournament(tid)
+    const data = buildTvData(home, await fetchCategories(home))
+    lastTv.set(tid, data)
+    return data
+  } catch (err) {
+    const prev = lastTv.get(tid)
+    if (!prev) throw err
+    console.warn('[tv] serving last good data:', err instanceof Error ? err.message : err)
+    return prev
+  }
 }

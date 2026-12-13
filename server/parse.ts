@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio'
 import type { Element } from 'domhandler'
-import { clean, loadWhole, num } from './html.js'
+import { clean, loadWhole, num, safe } from './html.js'
 import type { CategoryProgress, Match, MatchStatus, ScheduleSlot, Side, Tournament } from './types.js'
 
 type $ = cheerio.CheerioAPI
@@ -105,26 +105,34 @@ export function parseTournament(html: string, id: string, source: string): Tourn
     .get()
 
   // --- Progress table --------------------------------------------------------
-  const progress: CategoryProgress[] = section('Matches by category')
-    .find('tbody tr')
-    .map((_, tr) => {
-      const td = $(tr).children('td')
-      const cells = td.map((_, c) => clean($(c).text())).get()
-      return {
-        id: td.eq(0).find('a').attr('href')?.split('/c/')[1],
-        name: cells[0],
-        toFinal: num(cells[1]),
-        played: num(cells[2]),
-        live: num(cells[3]),
-        upcoming: num(cells[4]),
-        timed: num(cells[5]),
-        notDrawn: num(cells[6]),
-      }
-    })
-    .get()
+  // Not used by the TV (it counts progress from the category pages): streamed table rows can
+  // arrive incomplete, so read cells by header name and tolerate gaps.
+  const progress: CategoryProgress[] = safe('progress table', () => {
+    const table = section('Matches by category')
+    const heads = table.find('thead th').map((_, e) => clean($(e).text()).toLowerCase()).get()
+    const col = (name: string) => heads.indexOf(name)
+    return table
+      .find('tbody tr')
+      .map((_, tr) => {
+        const td = $(tr).children('td')
+        const cells = td.map((_, c) => clean($(c).text())).get()
+        const at = (name: string) => num(cells[col(name)])
+        return {
+          id: td.eq(0).find('a').attr('href')?.split('/c/')[1],
+          name: cells[0] ?? '',
+          toFinal: at('to final'),
+          played: at('played'),
+          live: at('live'),
+          upcoming: at('upcoming'),
+          timed: at('timed'),
+          notDrawn: at('not drawn'),
+        }
+      })
+      .get()
+  }, [])
 
   // --- On court now ----------------------------------------------------------
-  const onCourt: Match[] = section('On court now')
+  const onCourt: Match[] = safe('on court', () => section('On court now')
     .find('a[href*="/m/"]')
     .map((_, a): Match => {
       const card = $(a)
@@ -147,11 +155,11 @@ export function parseTournament(html: string, id: string, source: string): Tourn
         next: nextText || undefined,
       }
     })
-    .get()
+    .get(), [])
 
   // --- Order of play ---------------------------------------------------------
   // Slots are streamed in separate chunks, so select them globally rather than inside the section.
-  const schedule: ScheduleSlot[] = root
+  const schedule: ScheduleSlot[] = safe('order of play', () => root
     .find('div.relative.pl-5')
     .filter((_, e) => $(e).children('div.font-display').length > 0)
     .map((_, slot): ScheduleSlot => {
@@ -194,10 +202,10 @@ export function parseTournament(html: string, id: string, source: string): Tourn
           .get(),
       }
     })
-    .get()
+    .get(), [])
 
   // --- Latest results --------------------------------------------------------
-  const results: Match[] = section('Latest results')
+  const results: Match[] = safe('latest results', () => section('Latest results')
     .find('a[href*="/m/"]')
     .map((_, a): Match => {
       const card = $(a)
@@ -213,7 +221,7 @@ export function parseTournament(html: string, id: string, source: string): Tourn
         sides: compactSides($, card, true),
       }
     })
-    .get()
+    .get(), [])
 
   if (!name) throw new Error('Could not parse tournament page (layout may have changed)')
 

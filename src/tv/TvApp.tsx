@@ -63,7 +63,7 @@ function withGhost(slides: SlideDef[], cur: string | null, prev: SlideDef[]): Sl
 
 export default function TvApp() {
   const cfg = useMemo(() => readConfig(), [])
-  const { data, stale } = useTvData(cfg.tournamentId, cfg.fixture)
+  const { data, error, stale } = useTvData(cfg.tournamentId, cfg.fixture)
   const k = useFitScale()
   useHideCursor()
 
@@ -140,7 +140,7 @@ export default function TvApp() {
         </header>
 
         <main className="slides">
-          {!data && <div className="an boot">Loading…</div>}
+          {!data && <div className="an boot">{error ? 'Waiting for live scores…' : 'Loading…'}</div>}
           {display.map((s) => (
             <section key={s.key} className="slide" aria-label={s.aria} aria-hidden={s.key !== pb.cur} data-state={s.key === pb.cur ? 'in' : s.key === pb.prev ? 'out' : 'idle'}>
               {s.node}

@@ -34,7 +34,9 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
   useEffect(() => {
     if (fixture) return
     let alive = true
+    let got = false
     let ctrl: AbortController | null = null
+    let timer: number | undefined
     const load = async () => {
       ctrl?.abort()
       ctrl = new AbortController()
@@ -44,6 +46,7 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
         if (!res.ok) throw new Error(`API ${res.status}`)
         const next = (await res.json()) as TvData
         if (!alive) return
+        got = true
         setData(next)
         setError(null)
         lastOk.current = Date.now()
@@ -51,15 +54,17 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
       } catch (e) {
         if (!alive || ctrl.signal.aborted) return
         setError(e instanceof Error ? e.message : 'Failed to load')
+      } finally {
+        // Until the first good response, retry quickly; then refresh every 15 s.
+        if (alive) timer = window.setTimeout(load, got ? REFRESH_MS : 4_000)
       }
     }
     load()
-    const poll = setInterval(load, REFRESH_MS)
     const watch = setInterval(() => setStale(Date.now() - lastOk.current > STALE_MS), 5_000)
     return () => {
       alive = false
       ctrl?.abort()
-      clearInterval(poll)
+      clearTimeout(timer)
       clearInterval(watch)
     }
   }, [tournamentId, fixture])
