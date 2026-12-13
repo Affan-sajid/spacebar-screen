@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from 'react'
+import sample from './fixtures/sample.json'
+import type { TvData } from './types'
+
+export const REFRESH_MS = 15_000
+export const STALE_MS = 120_000
+
+/** QA: every player name doubled ("Fiona Aju" → "Fiona Aju Fiona Aju"), per SPEC §10. */
+function stretchNames(d: TvData): TvData {
+  return JSON.parse(JSON.stringify(d), function (key, value) {
+    if (key === 'names' && Array.isArray(value)) return value.map((n: string) => `${n} ${n}`)
+    if ((key === 'line' || key === 'note') && typeof value === 'string' && / vs /.test(value)) return value.replace(/([^/]+?)( vs |$)/g, (_m: string, a: string, b: string) => `${a} ${a.trim()}${b}`)
+    return value
+  })
+}
+
+export interface TvDataState {
+  data: TvData | null
+  error: string | null
+  /** No fresh data for STALE_MS: show "Reconnecting…" instead of LIVE. */
+  stale: boolean
+}
+
+/**
+ * Fetches TvData every 15 s (SPEC §8). A failed refresh keeps the last good data; nothing blanks.
+ * `fixture` renders data/tv-data.sample.json instead (for matching the design screenshots).
+ */
+export function useTvData(tournamentId: string | undefined, fixture: false | 'sample' | 'long'): TvDataState {
+  const [data, setData] = useState<TvData | null>(() => (fixture === 'long' ? stretchNames(sample as TvData) : fixture ? (sample as TvData) : null))
+  const [error, setError] = useState<string | null>(null)
+  const [stale, setStale] = useState(false)
+  const lastOk = useRef(Date.now())
+
+  useEffect(() => {
+    if (fixture) return
+    let alive = true
+    let ctrl: AbortController | null = null
+    const load = async () => {
+      ctrl?.abort()
+      ctrl = new AbortController()
+      try {
+        const qs = tournamentId ? `?id=${encodeURIComponent(tournamentId)}` : ''
+        const res = await fetch(`/api/tv${qs}`, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(12_000)]), cache: 'no-store' })
+        if (!res.ok) throw new Error(`API ${res.status}`)
+        const next = (await res.json()) as TvData
+        if (!alive) return
+        setData(next)
+        setError(null)
+        lastOk.current = Date.now()
+        setStale(false)
+      } catch (e) {
+        if (!alive || ctrl.signal.aborted) return
+        setError(e instanceof Error ? e.message : 'Failed to load')
+      }
+    }
+    load()
+    const poll = setInterval(load, REFRESH_MS)
+    const watch = setInterval(() => setStale(Date.now() - lastOk.current > STALE_MS), 5_000)
+    return () => {
+      alive = false
+      ctrl?.abort()
+      clearInterval(poll)
+      clearInterval(watch)
+    }
+  }, [tournamentId, fixture])
+
+  return { data, error, stale }
+}

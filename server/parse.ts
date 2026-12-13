@@ -1,18 +1,14 @@
 import * as cheerio from 'cheerio'
 import type { Element } from 'domhandler'
+import { clean, loadWhole, num } from './html.js'
 import type { CategoryProgress, Match, MatchStatus, ScheduleSlot, Side, Tournament } from './types.js'
 
 type $ = cheerio.CheerioAPI
 type Node = cheerio.Cheerio<Element>
 
-const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
-const num = (s: string) => {
-  const n = parseInt(s.replace(/[^\d-]/g, ''), 10)
-  return Number.isFinite(n) ? n : 0
-}
-const matchId = (href?: string) => href?.match(/\/m\/([^/?#]+)/)?.[1] ?? ''
+export const matchId = (href?: string) => href?.match(/\/m\/([^/?#]+)/)?.[1] ?? ''
 
-function statusOf(label: string): MatchStatus {
+export function statusOf(label: string): MatchStatus {
   const l = label.toLowerCase()
   if (l === 'live') return 'live'
   if (l === 'scheduled') return 'scheduled'
@@ -68,25 +64,8 @@ function headerBits(text: string) {
 }
 
 export function parseTournament(html: string, id: string, source: string): Tournament {
-  const $ = cheerio.load(html)
+  const $ = loadWhole(html)
 
-  // Next.js streams Suspense content into hidden <div id="S:x"> blocks that client JS later swaps
-  // into <template id="B:x"|"P:x"> placeholders. Do that swap here so the document is whole.
-  for (let pass = 0; pass < 8; pass++) {
-    let swapped = 0
-    $('div[hidden][id^="S:"]').each((_, el) => {
-      const key = ($(el).attr('id') ?? '').slice(2)
-      const slot = $(`template[id="B:${key}"], template[id="P:${key}"]`).first()
-      if (slot.length) {
-        slot.replaceWith($(el).contents())
-        $(el).remove()
-        swapped++
-      }
-    })
-    if (!swapped) break
-  }
-
-  // Next.js streams content into hidden <div id="S:n"> blocks; their contents are complete markup.
   const root = $('body')
   const section = (title: string) =>
     root

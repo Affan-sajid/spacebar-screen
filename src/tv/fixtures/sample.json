@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-13T11:35:00+05:30",
+  "tournament": {
+    "id": "cmxewq6uz0000jv083t7kyyql",
+    "name": "Space Bar Badminton",
+    "venue": "Bright Sports Centre",
+    "startsAt": "2026-12-13T00:00:00+05:30",
+    "publicUrl": "https://badminton-bice.vercel.app/t/cmxewq6uz0000jv083t7kyyql",
+    "publicUrlLabel": "badminton-bice.vercel.app"
+  },
+  "stats": { "playersOrTeams": 40, "categories": 4, "matchesToFinal": 42, "matchesPlayed": 18, "courts": 2 },
+  "onCourt": [
+    {
+      "court": "Court 1", "category": "Men's Singles", "round": "Round 2", "game": 1,
+      "a": { "names": ["Sabarinath Sasi"] }, "b": { "names": ["Mithun M"] },
+      "score": { "a": 3, "b": 1 },
+      "next": {
+        "startsAt": "2026-12-13T14:00:00+05:30", "category": "Doubles", "round": "Round 1",
+        "a": { "names": ["Gauthamsankar S.", "Sabarinath Sasi"], "affiliation": "Mangalam M. C. Varghese College of Arts and Science" },
+        "b": { "names": ["Angel Mary Binu", "Aanand Deva Suresh"], "affiliation": "IBM" }
+      }
+    },
+    {
+      "court": "Court 2", "category": "Men's Singles", "round": "Round 2", "game": 1,
+      "a": { "names": ["Rahul S Thomas"] }, "b": { "names": ["Nikhil S"] },
+      "score": { "a": 0, "b": 0 },
+      "next": {
+        "startsAt": "2026-12-13T11:00:00+05:30", "category": "Boys' Singles (Junior)", "round": "Final",
+        "a": { "names": [] }, "b": { "names": ["Gopu Abhayan"], "affiliation": "TinkerSpace" }
+      }
+    }
+  ],
+  "champions": [
+    {
+      "category": "Women's Singles",
+      "champion": { "names": ["Fiona Aju"] },
+      "final": { "winner": { "names": ["Fiona Aju"] }, "loser": { "names": ["Ann Evelin"] }, "winnerScore": 21, "loserScore": 16 },
+      "semiFinals": [
+        { "winner": { "names": ["Ann Evelin"] }, "loser": { "names": ["Angel Mary Binu"] }, "winnerScore": 14, "loserScore": 12 }
+      ]
+    }
+  ],
+  "latestResults": {
+    "category": "Men's Singles", "round": "Round 2",
+    "matches": [
+      { "winner": { "names": ["Mehul A Pynadath"] }, "loser": { "names": ["Aanand Deva Suresh"] }, "winnerScore": 11, "loserScore": 7 },
+      { "winner": { "names": ["Pavan Sajeev"] }, "loser": { "names": ["Abi Alif"] }, "winnerScore": 11, "loserScore": 1 }
+    ]
+  },
+  "roundRecap": {
+    "category": "Men's Singles", "round": "Round 1",
+    "played": [
+      { "winner": { "names": ["Salman Faris"] }, "loser": { "names": ["Mohammed Shan"] }, "winnerScore": 11, "loserScore": 9 },
+      { "winner": { "names": ["Abi Alif"] }, "loser": { "names": ["Aslam"] }, "winnerScore": 11, "loserScore": 6 },
+      { "winner": { "names": ["Nikhil S"] }, "loser": { "names": ["Sabarinath Sasi"] }, "winnerScore": 11, "loserScore": 9 }
+    ],
+    "walkovers": [
+      { "winner": { "names": ["Rahul S Thomas"] }, "opponent": { "names": ["Gauthamsankar S."] } },
+      { "winner": { "names": ["Mehul A Pynadath"] }, "opponent": { "names": ["Abhijith M R"] } },
+      { "winner": { "names": ["Pavan Sajeev"] }, "opponent": { "names": ["Sangeeth S"] } },
+      { "winner": { "names": ["Aanand Deva Suresh"] }, "opponent": { "names": ["Adithyan Sabin"] } },
+      { "winner": { "names": ["Irfan Habeeb"] }, "opponent": { "names": ["Amith Baiju"] } }
+    ]
+  },
+  "comingUp": [
+    { "startsAt": "2026-12-13T11:00:00+05:30", "courts": ["Court 2"], "category": "Boys' Singles (Junior)", "round": "Final", "line": "TBA vs Gopu Abhayan" },
+    { "startsAt": "2026-12-13T11:15:00+05:30", "courts": ["Court 2"], "category": "Men's Singles", "round": "Round 2", "line": "Salman Faris vs Irfan Habeeb" },
+    { "startsAt": "2026-12-13T13:00:00+05:30", "endsAt": "2026-12-13T13:15:00+05:30", "courts": ["Court 1", "Court 2"], "category": "Men's Singles", "round": "Round 3", "line": "Three matches, 1:00–1:15 PM" },
+    { "startsAt": "2026-12-13T13:30:00+05:30", "courts": ["Court 1", "Court 2"], "category": "Men's Singles", "round": "Semi-finals", "line": "One semi-final on each court" },
+    { "startsAt": "2026-12-13T13:45:00+05:30", "courts": ["Court 1"], "category": "Men's Singles", "round": "Final", "line": "Winners of the two semi-finals", "isFinal": true }
+  ],
+  "draw": {
+    "category": "Doubles", "round": "Round 1", "courts": ["Court 1", "Court 2"],
+    "slots": [
+      { "startsAt": "2026-12-13T14:00:00+05:30", "matches": [
+        { "a": { "names": ["Gauthamsankar S.", "Sabarinath Sasi"], "affiliation": "Mangalam M. C. Varghese College of Arts and Science" }, "b": { "names": ["Angel Mary Binu", "Aanand Deva Suresh"], "affiliation": "IBM" } },
+        { "a": { "names": ["Shafaf", "Safwan"], "affiliation": "CUSAT SOE" }, "b": { "names": ["Mithun M", "Pavan Sajeev"], "affiliation": "CUSAT" } }
+      ] },
+      { "startsAt": "2026-12-13T14:15:00+05:30", "matches": [
+        { "a": { "names": ["Hrishidev K V", "Edwin Joseph"], "affiliation": "G10X" }, "b": { "names": ["Pranav Sathish", "Rakesh"], "affiliation": "G10X" } },
+        { "a": { "names": ["Shaan Shoukath", "Salman Faris"], "affiliation": "TinkerSpace/MakerGram" }, "b": { "names": ["Aslam", "Irfan Habeeb"] } }
+      ] },
+      { "startsAt": "2026-12-13T14:30:00+05:30", "matches": [
+        { "a": { "names": ["Anjana C", "Alakananda"], "affiliation": "CUSAT" }, "b": { "names": ["Sarath S", "Midlaj C"], "affiliation": "Desh Keyboard" } },
+        { "a": { "names": ["Fiona Aju Joseph", "Faseela"], "affiliation": "Mar Athanasius College of Engineering" }, "b": { "names": ["Mohammed Shan", "Shifana Nizar"], "affiliation": "TinkerHub Foundation/CUSAT" } }
+      ] },
+      { "startsAt": "2026-12-13T14:45:00+05:30", "matches": [
+        { "a": { "names": ["Habil", "Khader"] }, "b": { "names": [] }, "awaitingPlayers": true },
+        null
+      ] }
+    ]
+  },
+  "finals": [
+    { "category": "Women's Singles", "status": "complete", "champion": { "names": ["Fiona Aju"] },
+      "final": { "winner": { "names": ["Fiona Aju"] }, "loser": { "names": ["Ann Evelin"] }, "winnerScore": 21, "loserScore": 16 } },
+    { "category": "Boys' Singles (Junior)", "status": "scheduled", "startsAt": "2026-12-13T11:00:00+05:30", "court": "Court 2",
+      "a": { "names": ["Gopu Abhayan"], "affiliation": "TinkerSpace" }, "b": { "names": [] } },
+    { "category": "Men's Singles", "status": "players-tbd", "startsAt": "2026-12-13T13:45:00+05:30", "court": "Court 1", "note": "Winners of the two semi-finals at 1:30 PM" },
+    { "category": "Doubles", "status": "players-tbd", "startsAt": "2026-12-13T15:45:00+05:30", "court": "Court 1", "note": "Winners of the two semi-finals at 3:30 PM" }
+  ],
+  "progress": {
+    "rows": [
+      { "category": "Men's Singles", "played": 11, "toFinal": 20, "upcoming": 1, "notDrawn": 6, "complete": false },
+      { "category": "Women's Singles", "played": 7, "toFinal": 7, "upcoming": 0, "notDrawn": 0, "complete": true },
+      { "category": "Doubles", "played": 0, "toFinal": 14, "upcoming": 7, "notDrawn": 7, "complete": false },
+      { "category": "Boys' Singles (Junior)", "played": 0, "toFinal": 1, "upcoming": 1, "notDrawn": 0, "complete": false }
+    ],
+    "total": { "category": "All categories", "played": 18, "toFinal": 42, "upcoming": 9, "notDrawn": 13, "complete": false }
+  },
+  "announcements": [
+    {
+      "id": "spacebar-cup-fund",
+      "imageUrl": "/tv/chip-in-for-the-cup.png",
+      "alt": "Spacebar Cup community fund: Chip in for the cup. Pay any amount by UPI to samadmj4-2@oksbi, share the payment screenshot on WhatsApp to +91 89212 36124, and see it verified on the live fund page.",
+      "enabled": true
+    }
+  ]
+}
