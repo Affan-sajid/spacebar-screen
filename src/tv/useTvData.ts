@@ -49,9 +49,9 @@ export function useTvData(tournamentId: string | undefined, fixture: false | 'sa
       }, 12_000)
       try {
         const qs = tournamentId ? `?id=${encodeURIComponent(tournamentId)}` : ''
-        // Cache-buster instead of relying on fetch's `cache` option, which old engines ignore.
-        const url = `/api/tv${qs}${qs ? '&' : '?'}_=${Date.now()}`
-        const res = await fetch(url, c ? { signal: c.signal } : undefined)
+        // No cache-buster: the API sends browsers `max-age=0, must-revalidate`, and a stable URL
+        // lets the CDN share one upstream scrape across screens (s-maxage=5).
+        const res = await fetch(`/api/tv${qs}`, c ? { signal: c.signal, cache: 'no-store' } : { cache: 'no-store' })
         if (!res.ok) throw new Error(`API ${res.status}`)
         const next = (await res.json()) as TvData
         if (!alive) return

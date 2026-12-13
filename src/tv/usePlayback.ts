@@ -71,7 +71,15 @@ export interface Playback extends State {
  * @param holdKey     slide to hold on (?hold=<rail label>).
  * @param canAnnounce whether there's an enabled announcement.
  */
-export function usePlayback(keysRef: MutableRefObject<string[]>, count: number, cfg: TvConfig, canAnnounce: boolean, holdKey?: string): Playback {
+export function usePlayback(
+  keysRef: MutableRefObject<string[]>,
+  count: number,
+  cfg: TvConfig,
+  canAnnounce: boolean,
+  holdKey?: string,
+  /** Per-slide time on screen (ms); defaults to cfg.slideMs. */
+  durOf?: (key: string) => number,
+): Playback {
   const popPinned = cfg.hold === 'announcement' && canAnnounce
   const [s, dispatch] = useReducer(reducer, undefined, () => ({
     cur: null,
@@ -87,8 +95,8 @@ export function usePlayback(keysRef: MutableRefObject<string[]>, count: number, 
   }))
 
   // Latest values for timers, without re-arming them on every data refresh.
-  const live = useRef({ cfg, canAnnounce, s })
-  live.current = { cfg, canAnnounce, s }
+  const live = useRef({ cfg, canAnnounce, s, durOf })
+  live.current = { cfg, canAnnounce, s, durOf }
 
   // First slide (or the held one) once slides exist.
   useEffect(() => {
@@ -114,7 +122,7 @@ export function usePlayback(keysRef: MutableRefObject<string[]>, count: number, 
         const i = st.cur ? ks.indexOf(st.cur) : -1
         dispatch({ type: 'go', keys: ks, to: i + 1, counted: true })
       },
-      s.pop ? c.popMs : c.slideMs,
+      s.pop ? c.popMs : s.cur && live.current.durOf ? live.current.durOf(s.cur) : c.slideMs,
     )
     return () => window.clearTimeout(id)
   }, [s.cur, s.run, s.pop, s.popRun, s.paused, held, keysRef])

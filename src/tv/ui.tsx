@@ -95,3 +95,16 @@ export function PixelSafe({ text }: { text: string }) {
     </>
   )
 }
+
+/** ₹ drawn as SVG: none of the bundled fonts contain U+20B9, and TV fallbacks may show a box. */
+export function Rupee({ weight = 10 }: { weight?: number }) {
+  return (
+    <svg aria-label="₹" role="img" viewBox="0 0 56 100" style={{ height: '0.72em', width: 'auto', marginRight: '0.06em', verticalAlign: 'baseline', overflow: 'visible' }} fill="none" stroke="currentColor" strokeWidth={weight} strokeLinejoin="miter" strokeLinecap="butt">
+      <path d="M4 8h50M4 31h50" />
+      <path d="M8 8h12c17 0 25 10 25 23s-9 24-25 24H8l40 45" />
+    </svg>
+  )
+}
+
+/** "14843" → "14,843" (Indian grouping). */
+export const inr = (n: number) => new Intl.NumberFormat('en-IN').format(n)

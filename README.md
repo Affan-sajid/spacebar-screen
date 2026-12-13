@@ -32,6 +32,17 @@ The source app ([Shuttle](https://badminton-bice.vercel.app)) has no public JSON
 | `accent=%23F79CFF` | `#FFE816` | highlight colour |
 | `fixture` / `fixture=long` | — | render the handoff's sample snapshot (or it with every name doubled, for overflow QA) |
 | `t=<id>` or path `/t/<id>/tv` | env `TOURNAMENT_ID` | which tournament |
+| `fund=<url>` / `fund=off` | SpaceBar Cup fund page | last slide: fund design, then that page full screen |
+| `fundIntro` / `fundPage` | 5 / 15 | seconds of the fund design, then of the full-screen page |
+| `sound=off` | on | sound effects (no background music) |
+| `volume` | 0.7 | 0–1 |
+| `sfx` | — | show buttons to audition every sound |
+
+**Sound:** a short music sting when the loop returns to the Welcome slide, a minimal click on every
+other slide change, and stingers for real events only (a new match on court, a match finishing, a new
+champion — each once, never stacked). Browsers only allow audio after a click or key press on the
+page; a "Press any key for sound" chip shows until then. For an unattended screen, start Chrome with
+`--autoplay-policy=no-user-gesture-required`. The note button in the hover controls mutes it.
 
 The announcement poster lives at `public/tv/chip-in-for-the-cup.png`; announcements are configured in
 `server/tvData.ts` (`DEFAULT_ANNOUNCEMENTS`).

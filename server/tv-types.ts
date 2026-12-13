@@ -32,6 +32,7 @@ export interface TvData {
     total: CategoryProgress;
   };
   announcements: Announcement[];      // §7: shown in turn; empty → no pop-up
+  fund?: Fund | null;                 // fund slide intro; null → page only
 }
 
 /** Singles: one name. Doubles: two names. Not decided yet: names = []. */
@@ -138,4 +139,22 @@ export interface Announcement {
   imageUrl: string;       // portrait poster, shown as-is (designed for 1024×1280)
   alt: string;
   enabled: boolean;
+}
+
+/** Fund slide intro (last in the loop), from the Tourney fund page. Amounts in rupees. */
+export interface Fund {
+  goal: number
+  raised: number           // verified donations
+  sponsored: number        // covered by sponsors
+  total: number            // raised + sponsored
+  needed: number
+  donors: number
+  coveredBy: { by: string; items: string[] }[]
+  upiId: string
+  payeeName: string
+  upiUri: string           // encoded in the slide's QR
+  whatsapp: string         // "+91 89212 36124"
+  pageUrl: string
+  pageLabel: string        // "tourney.samadmj4.workers.dev/t/spacebar-cup/fund"
+  recent: { name: string; amount: number }[]  // newest first
 }

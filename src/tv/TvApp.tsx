@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { readConfig } from './config'
 import { dateLong, hmap } from './format'
+import { FundDesign, FundOverlay, useFundPhase } from './FundSlide'
 import { buildSlides, type SlideDef } from './slides'
 import './tv.css'
 import { BrandMark, Dot, PixelSafe, Speaker, WinDots } from './ui'
 import { usePlayback } from './usePlayback'
 import { useTvData } from './useTvData'
+import { SFX_NAMES } from './sfx'
+import { useSfx, useSfxTriggers } from './useSfx'
 
 /** Fit the 1920×1080 stage to any window, letterboxed (SPEC §2). */
 function useFitScale() {
@@ -67,18 +70,23 @@ export default function TvApp() {
   const k = useFitScale()
   useHideCursor()
 
-  const slides = useMemo(() => (data ? buildSlides(data) : []), [data])
+  const slides = useMemo(() => (data ? buildSlides(data, cfg.fundUrl) : []), [data, cfg.fundUrl])
   const announcements = useMemo(() => (data?.announcements ?? []).filter((a) => a.enabled), [data])
   const holdKey = cfg.hold && cfg.hold !== 'announcement' ? slides.find((s) => s.label.toLowerCase() === cfg.hold)?.key : undefined
 
   const keysRef = useRef<string[]>([])
   const shown = useRef<SlideDef[]>([])
-  const pb = usePlayback(keysRef, slides.length, cfg, announcements.length > 0, holdKey)
+  const hasFundIntro = !!data?.fund
+  const durOf = (key: string) => (key === 'fund' ? (hasFundIntro ? cfg.fundIntroMs : 0) + cfg.fundPageMs : cfg.slideMs)
+  const pb = usePlayback(keysRef, slides.length, cfg, announcements.length > 0, holdKey, durOf)
   const display = withGhost(slides, pb.cur, shown.current)
   shown.current = display
   keysRef.current = display.map((s) => s.key)
   const curIdx = display.findIndex((s) => s.key === pb.cur)
   const ann = announcements.length ? announcements[pb.popIdx % announcements.length] : undefined
+  const sfx = useSfx(cfg)
+  const fundPhase = useFundPhase(pb.cur === 'fund', hasFundIntro, cfg.fundIntroMs)
+  useSfxTriggers(sfx.play, data, pb.cur, pb.wipe + fundPhase.shows)
 
   const t = data?.tournament
   const stageStyle = { '--dur': `${cfg.slideMs}ms`, '--pdur': `${cfg.popMs}ms`, ...(cfg.accent ? { '--accent': cfg.accent } : {}) } as CSSProperties
@@ -130,7 +138,22 @@ export default function TvApp() {
                   <path d="M9 5l7 7-7 7" />
                 </svg>
               </button>
+              {cfg.sound && (
+                <button className="cb" type="button" onClick={sfx.toggleMute} aria-label={sfx.muted ? 'Turn sound effects on' : 'Mute sound effects'} aria-pressed={sfx.muted}>
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 18V5l11-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="17" cy="16" r="3" />
+                    {sfx.muted && <path d="M3 3l18 18" />}
+                  </svg>
+                </button>
+              )}
             </div>
+            {sfx.locked && !sfx.muted && (
+              <div className="an live-chip sound-chip" role="note">
+                Press any key for sound
+              </div>
+            )}
             <div className="an live-chip" role="status">
               <Dot off={stale} />
               <span>{stale ? 'Reconnecting…' : 'Live'}</span>
@@ -149,7 +172,7 @@ export default function TvApp() {
           )}
           {display.map((s) => (
             <section key={s.key} className="slide" aria-label={s.aria} aria-hidden={s.key !== pb.cur} data-state={s.key === pb.cur ? 'in' : s.key === pb.prev ? 'out' : 'idle'}>
-              {s.node}
+              {s.key === 'fund' ? data?.fund ? <FundDesign f={data.fund} /> : null : s.node}
             </section>
           ))}
         </main>
@@ -161,7 +184,7 @@ export default function TvApp() {
                 <PixelSafe text={s.label} />
               </span>
               <span className="trk">
-                <span className="fill" key={i === curIdx ? `run-${pb.run}` : 'idle'} />
+                <span className="fill" key={i === curIdx ? `run-${pb.run}` : 'idle'} style={i === curIdx ? ({ '--dur': `${durOf(s.key)}ms` } as CSSProperties) : undefined} />
               </span>
             </button>
           ))}
@@ -191,6 +214,24 @@ export default function TvApp() {
               </span>
             </div>
           </div>
+        </div>
+
+        {cfg.sfxPanel && (
+          <div className="sfx-panel" role="group" aria-label="Sound effects">
+            {SFX_NAMES.map((n) => (
+              <button key={n} type="button" className="px" onClick={() => sfx.play(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {cfg.fundUrl && <FundOverlay url={cfg.fundUrl} show={fundPhase.page} reload={fundPhase.reload} />}
+
+        {/* The same wipe sweeps over the switch from the fund design to the full-screen page. */}
+        <div className={`wipe${fundPhase.shows > 0 ? ' go' : ''}`} key={`fw-${fundPhase.shows}`} aria-hidden="true">
+          <span className="w1" />
+          <span className="w2" />
         </div>
 
         <div className={`wipe${pb.wipe > 0 ? ' go' : ''}`} key={`w-${pb.wipe}`} aria-hidden="true">

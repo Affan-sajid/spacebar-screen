@@ -14,7 +14,7 @@ export interface SlideDef {
 }
 
 /** SPEC §4: default loop order; empty slides are skipped; overflow paginates (never shrinks type). */
-export function buildSlides(data: TvData): SlideDef[] {
+export function buildSlides(data: TvData, fundUrl: string | null = null): SlideDef[] {
   const s: SlideDef[] = []
   s.push({ key: 'welcome', label: 'Welcome', aria: 'Welcome', node: <Welcome data={data} /> })
 
@@ -40,6 +40,9 @@ export function buildSlides(data: TvData): SlideDef[] {
   chunk(data.finals, 4).forEach((page, i) => s.push({ key: `finals-${i}`, label: 'Finals', aria: 'Finals', node: <Finals cards={page} date={data.tournament.startsAt} /> }))
 
   if (data.progress.rows.length) s.push({ key: 'progress', label: 'Progress', aria: 'Tournament progress', node: <Progress p={data.progress} /> })
+
+  // Last: the fund design, then the fund page full screen (TvApp renders both).
+  if (fundUrl) s.push({ key: 'fund', label: 'Fund', aria: 'SpaceBar Cup fund', node: null })
   return s
 }
 

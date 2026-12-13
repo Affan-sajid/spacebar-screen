@@ -22,7 +22,11 @@ export const TZ = 'Asia/Kolkata'
 const FINAL = 'Final'
 const SEMI = 'Semi-final'
 
-export const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
+// The fund poster pop-up is replaced by the live fund slide at the end of the loop.
+// Add entries here to bring pop-up announcements back.
+export const DEFAULT_ANNOUNCEMENTS: Announcement[] = []
+
+export const POSTER_ANNOUNCEMENT: Announcement[] = [
   {
     id: 'spacebar-cup-fund',
     imageUrl: '/tv/chip-in-for-the-cup.png',

@@ -1,4 +1,5 @@
 import { parseCategory, type CategoryDetail } from './category.js'
+import { fetchFund } from './fund.js'
 import { parseTournament } from './parse.js'
 import type { TvData } from './tv-types.js'
 import { buildTvData } from './tvData.js'
@@ -29,6 +30,7 @@ export async function fetchTournament(id?: string): Promise<Tournament> {
 // source hiccup or a markup surprise serves the previous snapshot instead of an error.
 const lastCategory = new Map<string, CategoryDetail>()
 const lastTv = new Map<string, TvData>()
+let lastFund: TvData['fund'] = null
 
 export async function fetchCategories(home: Tournament): Promise<CategoryDetail[]> {
   const settled = await Promise.allSettled(home.categories.map(async (c) => parseCategory(await getHtml(`${SOURCE_BASE}/t/${home.id}/c/${c.id}`), c.id)))
@@ -48,8 +50,16 @@ export async function fetchCategories(home: Tournament): Promise<CategoryDetail[
 export async function fetchTvData(id?: string): Promise<TvData> {
   const tid = resolveId(id)
   try {
+    // The fund is independent of the scores: fetch in parallel, and never let it fail the response.
+    const fundP = fetchFund().then(
+      (f) => (lastFund = f),
+      (err) => {
+        console.warn('[tv] fund failed:', err instanceof Error ? err.message : err)
+        return lastFund
+      },
+    )
     const home = await fetchTournament(tid)
-    const data = buildTvData(home, await fetchCategories(home))
+    const data = { ...buildTvData(home, await fetchCategories(home)), fund: await fundP }
     lastTv.set(tid, data)
     return data
   } catch (err) {
