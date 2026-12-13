@@ -86,7 +86,7 @@ export default function TvApp() {
   const ann = announcements.length ? announcements[pb.popIdx % announcements.length] : undefined
   const sfx = useSfx(cfg)
   const fundPhase = useFundPhase(pb.cur === 'fund', hasFundIntro, cfg.fundIntroMs)
-  useSfxTriggers(sfx.play, data, pb.cur, pb.wipe + fundPhase.shows)
+  useSfxTriggers(sfx.play, data, pb.cur, pb.wipe) // no sound when the fund design switches to the embedded page
 
   const t = data?.tournament
   const stageStyle = { '--dur': `${cfg.slideMs}ms`, '--pdur': `${cfg.popMs}ms`, ...(cfg.accent ? { '--accent': cfg.accent } : {}) } as CSSProperties
